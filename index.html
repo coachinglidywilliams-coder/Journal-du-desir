@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📓 Journal de désir | Lidy Williams Coaching</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Open+Sans:wght@400;500;600&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --gold:#D4AF37; --gold-light:rgba(212,175,55,0.15); --gold-dark:#B8962E;
+            --red:#E21D1B; --red-dark:#8B0000; --red-light:#C41E3A;
+            --black:#1a1a1a; --white:#ffffff; --cream:#FFF8E7; --light-gray:#f8f8f8;
+            --bg:var(--light-gray); --card-bg:var(--white); --card-border:#eee;
+            --text:var(--black); --text-muted:#888; --input-border:#e0e0e0;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Open Sans',sans-serif; background:var(--bg); color:var(--text); line-height:1.8; transition:background 0.4s,color 0.4s; }
+
+        /* DARK MODE */
+        body.dark-mode { --bg:#121212; --card-bg:#1e1e1e; --card-border:#333; --text:#e0e0e0; --text-muted:#999; --input-border:#444; --cream:#2a1f1f; --light-gray:#1a1a1a; }
+        body.dark-mode .header { background:#0a0a0a; }
+        body.dark-mode .exercise-header { background:linear-gradient(135deg,#8B6914 0%,#6b4f10 100%); color:#f0e0b0; }
+        body.dark-mode textarea,body.dark-mode input[type="date"] { background:#2a2a2a; color:#e0e0e0; border-color:var(--input-border); }
+        body.dark-mode .checkbox-item { background:#2a2a2a; color:#e0e0e0; }
+        body.dark-mode .footer { background:linear-gradient(135deg,#3a0a0a 0%,#5a1010 50%,#3a0a0a 100%); }
+        body.dark-mode .modal-content { background:#1e1e1e; color:#e0e0e0; }
+        body.dark-mode .chart-box { background:#1e1e1e; }
+        body.dark-mode .quote-box { background:linear-gradient(135deg,#2a1f1f 0%,#1e1e1e 100%); color:#e0e0e0; }
+        body.dark-mode .bilan-card { background:#2a2a2a; }
+        body.dark-mode .insight-box { background:linear-gradient(135deg,#1a2a1a 0%,#1e2e1e 100%); }
+        body.dark-mode .emo-pos { background:linear-gradient(135deg,#1a2a1a 0%,#1e2e1e 100%); }
+        body.dark-mode .emo-neg { background:linear-gradient(135deg,#2a1a1a 0%,#2e1e1e 100%); }
+        body.dark-mode .progress-track { background:#333; }
+
+        /* HEADER */
+        .header {
+            background:var(--black); color:var(--white); padding:12px 20px;
+            display:flex; justify-content:space-between; align-items:center; gap:10px;
+            position:fixed; top:0; left:0; right:0; z-index:1000;
+            box-shadow:0 2px 20px rgba(0,0,0,0.3); flex-wrap:wrap;
+        }
+        .logo { flex-shrink:0; }
+        .header-right { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+        .header-btn {
+            background:transparent; color:var(--white); border:1px solid rgba(255,255,255,0.3);
+            padding:6px 14px; border-radius:20px; cursor:pointer; font-size:0.85rem;
+            font-family:inherit; transition:all 0.3s; white-space:nowrap;
+        }
+        .header-btn:hover { background:rgba(255,255,255,0.1); }
+        .header-btn.gold { background:var(--gold); color:var(--black); border-color:var(--gold); font-weight:600; }
+        .header-btn.gold:hover { background:var(--white); }
+        .streak-badge { background:linear-gradient(135deg,#ff6b35,#ff4500); color:white; padding:4px 12px; border-radius:15px; font-weight:700; font-size:0.85rem; }
+
+        main { margin-top:70px; }
+        .section-inner { max-width:900px; margin:0 auto; padding:40px 30px; }
+
+        /* HERO */
+        .tool-hero {
+            background:linear-gradient(135deg,#8B0000 0%,var(--red) 40%,#C41E3A 100%);
+            color:var(--white); padding:50px 40px; text-align:center; position:relative; overflow:hidden;
+        }
+        .tool-hero::before { content:""; position:absolute; top:-50%; right:-20%; width:400px; height:400px; background:radial-gradient(circle,rgba(212,175,55,0.15) 0%,transparent 70%); border-radius:50%; }
+        .tool-hero::after { content:""; position:absolute; bottom:0; left:0; right:0; height:5px; background:linear-gradient(90deg,var(--gold) 0%,var(--red) 50%,var(--gold) 100%); }
+        .tool-hero h1 { font-family:'Playfair Display',serif; font-size:2.2rem; color:var(--white); margin-bottom:12px; position:relative; z-index:1; }
+        .tool-hero .subtitle { font-family:'Great Vibes',cursive; font-size:1.5rem; color:var(--gold); position:relative; z-index:1; }
+        .tool-hero p.description { max-width:700px; margin:15px auto 0; opacity:0.95; font-size:1.05rem; position:relative; z-index:1; }
+
+        /* WEEK NAV */
+        .week-nav { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:15px; align-items:center; }
+        .week-nav-btn { padding:8px 16px; border:2px solid var(--gold); border-radius:20px; background:var(--card-bg); color:var(--text); font-weight:600; cursor:pointer; font-family:inherit; font-size:0.85rem; transition:all 0.3s; }
+        .week-nav-btn:hover { background:var(--gold-light); }
+        .week-nav-btn.active { background:var(--gold); color:var(--black); }
+
+        /* PROGRESS */
+        .progress-container { margin-bottom:20px; }
+        .progress-label { display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:6px; color:var(--text-muted); }
+        .progress-track { height:10px; background:#e0e0e0; border-radius:5px; overflow:hidden; }
+        .progress-fill { height:100%; border-radius:5px; transition:width 0.6s ease; background:linear-gradient(90deg,var(--gold),var(--red)); }
+
+        /* QUOTE */
+        .quote-box { background:linear-gradient(135deg,var(--cream) 0%,var(--card-bg) 100%); border-left:4px solid var(--gold); padding:16px 20px; border-radius:0 10px 10px 0; margin-bottom:20px; font-style:italic; color:var(--text-muted); font-size:0.95rem; }
+
+        /* DAY BUTTONS */
+        .day-buttons { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:22px; }
+        .day-btn {
+            padding:10px 18px; border:2px solid var(--gold); background:var(--card-bg); border-radius:10px;
+            cursor:pointer; transition:all 0.3s; font-family:inherit; font-size:0.9rem; color:var(--text);
+            position:relative; display:flex; align-items:center; gap:6px;
+        }
+        .day-btn:hover { background:var(--gold-light); }
+        .day-btn.active { background:var(--gold); color:var(--black); font-weight:600; }
+        .day-btn .badge { width:18px; height:18px; border-radius:50%; background:#4CAF50; color:white; font-size:0.6rem; display:none; align-items:center; justify-content:center; font-weight:700; }
+        .day-btn .badge.show { display:flex; }
+        .day-btn .mini-emoji { font-size:0.85rem; }
+        .day-btn.bilan-btn { background:var(--gold); color:var(--black); font-weight:600; }
+
+        .day-content { display:none; }
+        .day-content.active { display:block; animation:fadeIn 0.3s ease; }
+        @keyframes fadeIn { from{opacity:0;transform:translateY(8px);} to{opacity:1;transform:translateY(0);} }
+
+        /* EXERCISE BOXES */
+        .exercise-box { background:var(--card-bg); border-radius:16px; margin:25px 0; overflow:hidden; box-shadow:0 5px 25px rgba(0,0,0,0.08); border:1px solid var(--card-border); }
+        .exercise-header { background:linear-gradient(135deg,var(--gold) 0%,var(--gold-dark) 100%); color:var(--black); padding:18px 22px; display:flex; align-items:center; gap:12px; }
+        .exercise-icon { font-size:1.8rem; }
+        .exercise-header h4 { font-family:'Playfair Display',serif; font-size:1.2rem; flex:1; margin:0; }
+        .exercise-content { padding:25px; }
+
+        /* FORMS */
+        .form-group { margin-bottom:22px; }
+        .form-group label { display:block; font-weight:600; margin-bottom:8px; color:var(--text); font-size:0.95rem; }
+        textarea {
+            width:100%; padding:12px; border:2px solid var(--input-border); border-radius:10px;
+            font-family:inherit; font-size:1rem; transition:all 0.3s; resize:vertical; min-height:90px;
+            background:var(--card-bg); color:var(--text);
+        }
+        textarea:focus { border-color:var(--gold); outline:none; box-shadow:0 0 0 4px var(--gold-light); }
+        input[type="date"] {
+            padding:10px 14px; border:2px solid var(--input-border); border-radius:10px;
+            font-family:inherit; font-size:0.95rem; background:var(--card-bg); color:var(--text);
+            transition:all 0.3s; cursor:pointer;
+        }
+        input[type="date"]:focus { border-color:var(--gold); outline:none; }
+
+        /* CHECKBOXES */
+        .checkbox-group { display:flex; flex-wrap:wrap; gap:10px; }
+        .checkbox-item { display:flex; align-items:center; gap:10px; cursor:pointer; padding:10px 14px; background:var(--light-gray); border-radius:8px; transition:all 0.3s; flex:1; min-width:140px; }
+        .checkbox-item:hover { background:var(--gold-light); }
+        .checkbox-item input { display:none; }
+        .checkmark { width:22px; height:22px; border:2px solid #ccc; border-radius:5px; display:flex; align-items:center; justify-content:center; transition:all 0.3s; flex-shrink:0; }
+        .checkbox-item input:checked + .checkmark { background:var(--gold); border-color:var(--gold); }
+        .checkbox-item input:checked + .checkmark::after { content:"\2713"; color:white; font-weight:bold; font-size:0.75rem; }
+
+        /* EMOTION GROUPS */
+        .emo-section { margin-bottom:20px; }
+        .emo-group { margin-bottom:16px; border-radius:12px; overflow:hidden; border:1px solid var(--card-border); }
+        .emo-group-title { padding:10px 16px; font-weight:700; font-size:0.9rem; display:flex; align-items:center; gap:8px; }
+        .emo-group-title.pos { background:linear-gradient(135deg,#e8f5e9,#c8e6c9); color:#1B5E20; }
+        .emo-group-title.neg { background:linear-gradient(135deg,#ffebee,#ffcdd2); color:#b71c1c; }
+        body.dark-mode .emo-group-title.pos { background:linear-gradient(135deg,#1a2a1a,#1e2e1e); color:#81C784; }
+        body.dark-mode .emo-group-title.neg { background:linear-gradient(135deg,#2a1a1a,#2e1e1e); color:#ef9a9a; }
+        .emo-group-body { display:flex; flex-wrap:wrap; gap:8px; padding:12px; background:var(--card-bg); }
+        .emo-card {
+            display:flex; flex-direction:column; gap:4px; padding:10px 14px; background:var(--light-gray);
+            border-radius:10px; cursor:pointer; transition:all 0.3s; min-width:150px; flex:1; position:relative;
+            border:2px solid transparent;
+        }
+        .emo-card:hover { background:var(--gold-light); }
+        .emo-card.checked { border-color:var(--gold); background:var(--gold-light); }
+        body.dark-mode .emo-card { background:#2a2a2a; }
+        body.dark-mode .emo-card.checked { background:rgba(212,175,55,0.15); }
+        .emo-card input[type="checkbox"] { display:none; }
+        .emo-card-top { display:flex; align-items:center; gap:8px; }
+        .emo-card-check { width:20px; height:20px; border:2px solid #ccc; border-radius:5px; display:flex; align-items:center; justify-content:center; transition:all 0.3s; flex-shrink:0; }
+        .emo-card.checked .emo-card-check { background:var(--gold); border-color:var(--gold); }
+        .emo-card.checked .emo-card-check::after { content:"\2713"; color:white; font-weight:bold; font-size:0.7rem; }
+        .emo-card-name { font-weight:600; font-size:0.9rem; }
+        .emo-card-desc { font-size:0.75rem; color:var(--text-muted); line-height:1.4; }
+        .emo-intensity { display:none; margin-top:6px; padding:6px 0; }
+        .emo-card.checked .emo-intensity { display:flex; align-items:center; gap:6px; }
+        .emo-intensity input[type="range"] { width:80px; height:5px; }
+        .emo-intensity-val { font-size:0.75rem; font-weight:700; color:var(--gold); min-width:22px; }
+        .emo-intensity-label { font-size:0.7rem; color:var(--text-muted); }
+
+        /* SUGGESTIONS */
+        .suggestions-container { margin-top:6px; }
+        .suggestions-toggle { background:none; border:none; color:var(--gold); cursor:pointer; font-size:0.85rem; font-weight:600; font-family:inherit; padding:3px 0; }
+        .suggestions-toggle:hover { text-decoration:underline; }
+        .suggestions-list { display:none; flex-wrap:wrap; gap:6px; margin-top:6px; }
+        .suggestions-list.show { display:flex; }
+        .sug-chip {
+            padding:4px 11px; border:1px solid var(--gold); border-radius:18px; font-size:0.8rem;
+            cursor:pointer; transition:all 0.3s; background:var(--card-bg); color:var(--text); font-family:inherit;
+        }
+        .sug-chip:hover { background:var(--gold-light); }
+        .sug-chip.added { background:var(--gold); color:var(--black); font-weight:600; }
+        body.dark-mode .sug-chip { background:#333; color:#e0e0e0; border-color:#555; }
+        body.dark-mode .sug-chip.added { background:var(--gold); color:var(--black); }
+
+        .guide-text { font-size:0.85rem; color:var(--text-muted); font-style:italic; margin-bottom:10px; line-height:1.5; }
+
+        /* SLIDER */
+        .slider-container { margin:15px 0; }
+        .slider-labels { display:flex; justify-content:space-between; font-size:0.85rem; color:var(--text-muted); margin-bottom:10px; }
+        input[type="range"] { width:100%; height:10px; border-radius:5px; outline:none; -webkit-appearance:none; cursor:pointer; transition:all 0.3s; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance:none; width:28px; height:28px; border-radius:50%; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,0.25); border:3px solid white; }
+        .slider-value { text-align:center; font-weight:700; margin-top:12px; font-size:1.3rem; transition:all 0.3s; }
+        .slider-emoji { font-size:2rem; display:block; margin-bottom:4px; }
+
+        /* BILAN */
+        .chart-box { background:var(--card-bg); padding:22px; border-radius:16px; margin-bottom:25px; box-shadow:0 4px 15px rgba(0,0,0,0.05); }
+        .chart-box h4 { font-family:'Playfair Display',serif; margin-bottom:18px; color:var(--text); }
+        .bilan-score { background:linear-gradient(135deg,var(--cream) 0%,var(--card-bg) 100%); padding:25px; border-radius:16px; text-align:center; margin-bottom:25px; border:2px solid var(--gold); }
+        .bilan-score .big { font-size:3.5rem; font-weight:700; color:var(--gold); font-family:'Playfair Display',serif; }
+        .insight-box { background:linear-gradient(135deg,#e8f5e9 0%,#f1f8e9 100%); padding:22px; border-radius:16px; margin-bottom:25px; border-left:5px solid #4CAF50; }
+        .insight-box h4 { font-family:'Playfair Display',serif; margin-bottom:12px; color:#2E7D32; }
+        .emo-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:25px; }
+        .emo-pos { background:linear-gradient(135deg,#e8f5e9 0%,#c8e6c9 100%); padding:20px; border-radius:12px; text-align:center; }
+        .emo-neg { background:linear-gradient(135deg,#ffebee 0%,#ffcdd2 100%); padding:20px; border-radius:12px; text-align:center; }
+        .emo-big { font-size:2rem; font-weight:700; }
+        .bilan-card { background:var(--card-bg); padding:18px; border-radius:12px; margin-bottom:15px; border:1px solid var(--card-border); }
+
+        /* BUTTONS */
+        .btn-action { width:100%; padding:13px; border:none; border-radius:10px; font-weight:600; font-size:0.95rem; cursor:pointer; transition:all 0.3s; font-family:inherit; margin-bottom:10px; }
+        .btn-gold { background:var(--gold); color:var(--black); }
+        .btn-gold:hover { background:var(--gold-dark); color:white; }
+        .btn-red { background:var(--red); color:white; }
+        .btn-red:hover { background:var(--red-dark); }
+        .action-buttons { display:flex; gap:10px; flex-wrap:wrap; margin-top:15px; }
+        .action-buttons .btn-action { flex:1; min-width:180px; }
+
+        /* FOOTER */
+        .footer { background:linear-gradient(135deg,#8B0000 0%,var(--red) 50%,#C41E3A 100%); color:white; text-align:center; padding:25px; margin-top:40px; }
+        .footer a { color:var(--gold); text-decoration:none; }
+        .footer-logo { font-family:'Great Vibes',cursive; font-size:1.8rem; color:var(--gold); margin-bottom:6px; }
+
+        .save-status { position:fixed; bottom:25px; right:25px; background:var(--gold); color:var(--black); padding:12px 22px; border-radius:25px; font-weight:600; opacity:0; transform:translateY(20px); transition:all 0.3s; z-index:1001; box-shadow:0 5px 20px rgba(212,175,55,0.4); }
+        .save-status.show { opacity:1; transform:translateY(0); }
+
+        /* MODAL */
+        .modal-overlay { display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.6); z-index:2000; align-items:center; justify-content:center; }
+        .modal-overlay.show { display:flex; }
+        .modal-content { background:var(--card-bg); border-radius:16px; padding:35px; max-width:450px; width:90%; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,0.3); }
+        .modal-content h3 { font-family:'Playfair Display',serif; margin-bottom:15px; font-size:1.3rem; }
+        .modal-content p { margin-bottom:20px; color:var(--text-muted); }
+        .modal-buttons { display:flex; gap:10px; justify-content:center; }
+        .modal-buttons button { padding:10px 25px; border-radius:8px; font-weight:600; cursor:pointer; font-family:inherit; border:none; font-size:0.95rem; }
+
+        @media (max-width:768px) {
+            .header { padding:10px 12px; }
+            .header-btn { padding:5px 10px; font-size:0.8rem; }
+            .tool-hero { padding:35px 18px; }
+            .tool-hero h1 { font-size:1.5rem; }
+            .section-inner { padding:20px 12px; }
+            .exercise-content { padding:18px 12px; }
+            textarea { font-size:16px !important; }
+            .emo-grid { grid-template-columns:1fr; }
+            .action-buttons { flex-direction:column; }
+            .action-buttons .btn-action { min-width:auto; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <div class="logo"><img src="data:image/png;base64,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" alt="Lidy Williams Coaching" style="height:36px;display:block;"></div>
+    <div class="header-right">
+        <span class="streak-badge" id="streakBadge" style="display:none;">🔥 0 j.</span>
+        <button class="header-btn" onclick="toggleDarkMode()" id="darkModeBtn">🌙</button>
+        <button class="header-btn gold" onclick="saveAllData()">💾 Sauvegarder</button>
+    </div>
+</header>
+
+<div id="saveStatus" class="save-status">✓ Sauvegardé !</div>
+
+<main>
+<div class="tool-hero">
+    <h1>📓 Journal de désir — 7 jours</h1>
+    <div class="subtitle">Observer, ressentir, comprendre</div>
+    <p class="description">Pendant 7 jours, observez votre désir avec attention. Ce journal vous aide à identifier vos patterns, vos contextes favorables et vos blocages.</p>
+</div>
+
+<div class="section-inner">
+
+    <!-- WEEK NAV -->
+    <div class="week-nav" id="weekNav"></div>
+
+    <!-- PROGRESS -->
+    <div class="progress-container">
+        <div class="progress-label"><span>Journal de la semaine</span><span id="progressPct">0/7 jours</span></div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%;"></div></div>
+    </div>
+
+    <!-- QUOTE -->
+    <div class="quote-box" id="quoteBox"></div>
+
+    <!-- DAY BUTTONS -->
+    <div class="day-buttons" id="dayButtons"></div>
+
+    <!-- DAYS CONTAINER (generated by JS) -->
+    <div id="daysContainer"></div>
+
+    <!-- BILAN (day 8) -->
+    <div class="day-content" id="day-8">
+        <div class="exercise-box">
+            <div class="exercise-header" style="background:linear-gradient(135deg,var(--gold) 0%,var(--gold-dark) 100%);">
+                <div class="exercise-icon">📊</div>
+                <h4>Bilan de la semaine — Analyse automatique</h4>
+            </div>
+            <div class="exercise-content">
+                <button class="btn-action btn-gold" onclick="calculerBilan()" style="margin-bottom:25px;">🔄 Calculer mon bilan automatique</button>
+
+                <div class="bilan-score">
+                    <div style="font-size:1rem;color:var(--text-muted);margin-bottom:10px;">Intensité moyenne de votre désir</div>
+                    <div class="big" id="bilanMoyenne">--</div>
+                    <div id="bilanLabel" style="font-size:1rem;color:var(--text-muted);margin-top:5px;">Remplissez au moins un jour</div>
+                    <div id="bilanJours" style="font-size:0.85rem;color:var(--text-muted);margin-top:10px;"></div>
+                </div>
+
+                <div class="chart-box">
+                    <h4>📈 Évolution de votre désir sur 7 jours</h4>
+                    <div style="height:250px;position:relative;"><canvas id="chartEvolution"></canvas></div>
+                </div>
+
+                <div class="chart-box">
+                    <h4>💭 Vos émotions les plus présentes</h4>
+                    <div style="height:400px;position:relative;"><canvas id="chartEmotions"></canvas></div>
+                </div>
+
+                <div class="chart-box">
+                    <h4>🕸️ Profil émotionnel de la semaine</h4>
+                    <div style="height:300px;position:relative;"><canvas id="chartRadar"></canvas></div>
+                </div>
+
+                <div id="chartMultiWeekBox" class="chart-box" style="display:none;">
+                    <h4>📊 Évolution multi-semaines</h4>
+                    <div style="height:250px;position:relative;"><canvas id="chartMultiWeek"></canvas></div>
+                </div>
+
+                <div class="insight-box">
+                    <h4>💡 Insights automatiques</h4>
+                    <div id="insightsContent"><p style="color:#666;font-style:italic;">Cliquez sur « Calculer mon bilan » pour voir vos insights.</p></div>
+                </div>
+
+                <div class="emo-grid">
+                    <div class="emo-pos"><div style="font-size:2rem;margin-bottom:5px;">✨</div><div style="font-size:0.9rem;margin-bottom:5px;">Émotions positives</div><div class="emo-big" id="emoPosCount" style="color:#1B5E20;">0</div></div>
+                    <div class="emo-neg"><div style="font-size:2rem;margin-bottom:5px;">⚡</div><div style="font-size:0.9rem;margin-bottom:5px;">Émotions bloquantes</div><div class="emo-big" id="emoNegCount" style="color:#B71C1C;">0</div></div>
+                </div>
+
+                <div class="form-group">
+                    <label>📝 Quels patterns avez-vous remarqués dans votre désir ?</label>
+                    <textarea data-save="bilan_patterns" placeholder="Les tendances récurrentes que vous observez..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>🌱 Ce que ces données vous apprennent sur vous...</label>
+                    <textarea data-save="bilan_apprentissage" placeholder="Vos prises de conscience..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>💑 Ce que vous aimeriez partager avec votre partenaire</label>
+                    <textarea data-save="bilan_partager" placeholder="Ce que vous voulez communiquer..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>🎯 Une intention pour la semaine prochaine</label>
+                    <textarea data-save="bilan_intention" placeholder="Ce que vous voulez cultiver..."></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="action-buttons">
+        <button class="btn-action btn-gold" onclick="exportPDF()">📄 Exporter en PDF</button>
+        <button class="btn-action btn-red" onclick="showResetModal()">🗑️ Réinitialiser</button>
+    </div>
+</div>
+</main>
+
+<div class="footer">
+    <div class="footer-logo">Lidy Williams Coaching</div>
+    <p>© 2025 Lidy Williams Coaching — Tous droits réservés</p>
+    <p style="margin-top:6px;"><a href="https://www.lidywilliams-coaching.com" target="_blank">www.lidywilliams-coaching.com</a></p>
+</div>
+
+<!-- MODAL RESET -->
+<div class="modal-overlay" id="resetModal">
+    <div class="modal-content">
+        <h3>🗑️ Réinitialiser les données ?</h3>
+        <p>Cette action effacera toutes vos réponses pour la semaine en cours.</p>
+        <div class="modal-buttons">
+            <button style="background:#eee;color:#333;" onclick="closeResetModal()">Annuler</button>
+            <button style="background:var(--red);color:white;" onclick="confirmReset()">Réinitialiser</button>
+        </div>
+    </div>
+</div>
+<script>
+/* ============================== DATA ============================== */
+var STORE_KEY = "lidy_journal_desir_v2";
+var chartEvo = null, chartEmo = null, chartRadar = null, chartMulti = null;
+
+var EMOTIONS = [
+    {id:"joie",label:"Joie",icon:"\uD83D\uDE0A",type:"pos",desc:"Sentiment de bonheur, de l\u00e9g\u00e8ret\u00e9"},
+    {id:"connexion",label:"Connexion",icon:"\uD83D\uDC95",type:"pos",desc:"Proximit\u00e9, lien profond avec l\u2019autre"},
+    {id:"securite",label:"S\u00e9curit\u00e9",icon:"\uD83D\uDEE1\uFE0F",type:"pos",desc:"Confiance, se sentir prot\u00e9g\u00e9(e)"},
+    {id:"detente",label:"D\u00e9tente",icon:"\uD83D\uDE0C",type:"pos",desc:"Relax, calme int\u00e9rieur"},
+    {id:"excitation",label:"Excitation",icon:"\u2728",type:"pos",desc:"F\u00e9brilit\u00e9, anticipation plaisante"},
+    {id:"gratitude",label:"Gratitude",icon:"\uD83D\uDE4F",type:"pos",desc:"Reconnaissance envers l\u2019autre ou la vie"},
+    {id:"curiosite",label:"Curiosit\u00e9",icon:"\uD83D\uDD0D",type:"pos",desc:"Envie d\u2019explorer, de d\u00e9couvrir"},
+    {id:"fatigue",label:"Fatigue",icon:"\uD83D\uDE34",type:"neg",desc:"\u00C9puisement physique ou mental"},
+    {id:"stress",label:"Stress",icon:"\uD83D\uDE30",type:"neg",desc:"Tension, surcharge, urgence"},
+    {id:"distance",label:"Distance",icon:"\uD83C\uDF2B\uFE0F",type:"neg",desc:"\u00C9loignement \u00e9motionnel, d\u00e9connexion"},
+    {id:"tension",label:"Tension",icon:"\u26A1",type:"neg",desc:"Irritabilit\u00e9, conflit latent"},
+    {id:"frustration",label:"Frustration",icon:"\uD83D\uDE24",type:"neg",desc:"Attente non satisfaite, impatience"},
+    {id:"vulnerabilite",label:"Vuln\u00e9rabilit\u00e9",icon:"\uD83E\uDE77",type:"neg",desc:"Sensation d\u2019\u00eatre expos\u00e9(e), fragile"},
+    {id:"nostalgie",label:"Nostalgie",icon:"\uD83C\uDF19",type:"neg",desc:"Regret doux, manque d\u2019un moment pass\u00e9"}
+];
+
+var DAY_QUESTIONS = [
+    {q1:"Est-ce que je m\u2019autorise \u00e0 ressentir mes \u00e9lans, m\u00eame quand ils ne m\u00e8nent \u00e0 rien ?",q2:"Qu\u2019est-ce qui s\u2019est pass\u00e9 dans mon corps ? Mon c\u0153ur ?",q3:"Si mon d\u00e9sir pouvait parler aujourd\u2019hui, que dirait-il ?",k1:"autoriser",k2:"corps",k3:"parler",
+     g1:"Prenez un instant pour observer sans juger. Y a-t-il eu un \u00e9lan, m\u00eame fugace ?",g2:"Chaleur, papillons, envie de toucher, c\u0153ur qui s\u2019ouvre ou qui se ferme\u2026",g3:"Donnez une voix \u00e0 votre d\u00e9sir. Qu\u2019exprime-t-il vraiment ?"},
+    {q1:"Quand je dis non au d\u00e9sir, est-ce un vrai non\u2026 ou une peur d\u2019\u00eatre incompris(e) ?",q2:"Ce qui a favoris\u00e9 ou frein\u00e9 mon d\u00e9sir aujourd\u2019hui",q3:"Qu\u2019est-ce que j\u2019aurais aim\u00e9 vivre de diff\u00e9rent ?",k1:"non",k2:"facteurs",k3:"different",
+     g1:"Explorez la diff\u00e9rence entre un choix libre et un r\u00e9flexe de protection.",g2:"Contexte, humeur, \u00e9v\u00e9nements, paroles\u2026 qu\u2019est-ce qui a jou\u00e9 ?",g3:"Sans pression ni obligation, dans un monde id\u00e9al\u2026"},
+    {q1:"Quand mon d\u00e9sir s\u2019\u00e9veille ou dispara\u00eet, quel message essaie-t-il de me transmettre ?",q2:"Quel besoin profond mon d\u00e9sir exprime-t-il ? (reconnaissance, s\u00e9curit\u00e9, jeu, libert\u00e9...)",q3:"Comment puis-je honorer ce besoin cette semaine ?",k1:"message",k2:"besoin",k3:"honorer",
+     g1:"Le d\u00e9sir est un messager. Que tente-t-il de vous dire ?",g2:"Derri\u00e8re le d\u00e9sir se cache souvent un besoin \u00e9motionnel profond.",g3:"Une action concr\u00e8te, m\u00eame petite, pour nourrir ce besoin."},
+    {q1:"Quels messages ai-je re\u00e7us sur le plaisir dans mon \u00e9ducation ?",q2:"Lesquels ai-je envie de d\u00e9construire aujourd\u2019hui ?",q3:"Quelle nouvelle croyance je voudrais adopter sur le plaisir ?",k1:"messages",k2:"deconstruire",k3:"croyance",
+     g1:"Famille, culture, religion, m\u00e9dias\u2026 quels messages, explicites ou implicites ?",g2:"Identifiez les croyances qui ne vous servent plus.",g3:"Formulez une permission que vous vous donnez aujourd\u2019hui."},
+    {q1:"Qu\u2019est-ce que j\u2019aimerais oser dire\u2026 mais que je retiens ?",q2:"Qu\u2019est-ce que mon corps essaie de me dire quand il se referme ?",q3:"De quoi aurais-je besoin pour me sentir assez en s\u00e9curit\u00e9 ?",k1:"oser",k2:"corps",k3:"securite",
+     g1:"Les mots non-dits p\u00e8sent. Qu\u2019aimeriez-vous exprimer en toute confiance ?",g2:"\u00C9coutez les signaux : tension, fermeture, \u00e9vitement\u2026",g3:"Quelles conditions cr\u00e9eraient un espace s\u00fbr pour vous ouvrir ?"},
+    {q1:"Quand je me sens libre dans mon d\u00e9sir, qu\u2019est-ce que je ressens ?",q2:"Dans quels contextes je ressens du d\u00e9sir naturellement ?",q3:"Comment puis-je recr\u00e9er ces conditions plus souvent ?",k1:"libre",k2:"naturel",k3:"recreer",
+     g1:"Reliez-vous \u00e0 un moment o\u00f9 votre d\u00e9sir \u00e9tait libre et l\u00e9ger.",g2:"Lieu, ambiance, humeur, relation\u2026 qu\u2019est-ce qui favorise ?",g3:"Des actions concr\u00e8tes pour cultiver ces moments."},
+    {q1:"Mon d\u00e9sir cette semaine \u00e9tait-il plut\u00f4t pulsion, d\u00e9sir profond, ou besoin affectif ?",q2:"Ce que j\u2019ai appris sur moi cette semaine",q3:"Une intention que je pose pour la semaine prochaine",k1:"type",k2:"appris",k3:"intention",
+     g1:"Distinguez : pulsion (corps), d\u00e9sir (c\u0153ur + corps), besoin affectif (\u00e2me).",g2:"Synth\u00e9tisez vos d\u00e9couvertes des 7 derniers jours.",g3:"Un engagement envers vous-m\u00eame, simple et bienveillant."}
+];
+
+var CONTEXT_SUGS = ["En se r\u00e9veillant","Apr\u00e8s un moment de tendresse","En pensant \u00e0 mon/ma partenaire","Pendant une conversation profonde","Au coucher","Apr\u00e8s un effort physique","En regardant un film","Apr\u00e8s un c\u00e2lin","Sous la douche","En dansant"];
+
+var QUOTES = [
+    "\u00AB Le d\u00e9sir commence l\u00e0 o\u00f9 l\u2019attention se pose. \u00BB",
+    "\u00AB Oser \u00e9couter son corps, c\u2019est d\u00e9j\u00e0 se choisir. \u00BB",
+    "\u00AB Le d\u00e9sir n\u2019a pas besoin de mener quelque part pour avoir de la valeur. \u00BB",
+    "\u00AB Ce que tu ressens est l\u00e9gitime, m\u00eame si tu ne le comprends pas encore. \u00BB",
+    "\u00AB La connexion \u00e0 soi est le premier pas vers la connexion \u00e0 l\u2019autre. \u00BB",
+    "\u00AB Ton d\u00e9sir est un messager. Prends le temps de l\u2019\u00e9couter. \u00BB",
+    "\u00AB Chaque jour est une nouvelle permission de ressentir. \u00BB"
+];
+
+var SLIDER_LEVELS = [
+    {min:0,max:0,emoji:"\u2744\uFE0F",label:"Absent",color:"#90CAF9"},
+    {min:1,max:2,emoji:"\uD83E\uDDCA",label:"Tr\u00e8s faible",color:"#64B5F6"},
+    {min:3,max:4,emoji:"\uD83D\uDE10",label:"Faible",color:"#FFB74D"},
+    {min:5,max:6,emoji:"\uD83C\uDF24\uFE0F",label:"Mod\u00e9r\u00e9",color:"#FFA726"},
+    {min:7,max:8,emoji:"\uD83D\uDD25",label:"Pr\u00e9sent",color:"#EF5350"},
+    {min:9,max:10,emoji:"\uD83D\uDCA5",label:"Intense",color:"#D32F2F"}
+];
+
+function getSliderLevel(val) {
+    var v = parseInt(val);
+    for (var i = 0; i < SLIDER_LEVELS.length; i++) {
+        if (v >= SLIDER_LEVELS[i].min && v <= SLIDER_LEVELS[i].max) return SLIDER_LEVELS[i];
+    }
+    return SLIDER_LEVELS[0];
+}
+
+/* ============================== STORE ============================== */
+function getStore() {
+    var s = localStorage.getItem(STORE_KEY);
+    if (s) return JSON.parse(s);
+    return { meta:{currentWeek:1,darkMode:false,streak:0,streakLastDay:""}, weeks:{} };
+}
+function saveStore(store) { localStorage.setItem(STORE_KEY, JSON.stringify(store)); }
+function getWeekKey(n) { return "w" + n; }
+function getWeekData(store, n) {
+    var k = getWeekKey(n);
+    if (!store.weeks[k]) store.weeks[k] = {};
+    return store.weeks[k];
+}
+
+/* ============================== MIGRATION V1 ============================== */
+function migrateV1() {
+    var old = localStorage.getItem("lidy_journal_desir_v1");
+    if (!old) return;
+    var d = JSON.parse(old);
+    var store = getStore();
+    var wd = getWeekData(store, 1);
+    Object.keys(d).forEach(function(key) {
+        wd[key.replace("journal_","")] = d[key];
+    });
+    saveStore(store);
+    localStorage.removeItem("lidy_journal_desir_v1");
+}
+
+/* ============================== GENERATE DAYS ============================== */
+function generateDays() {
+    var posEmos = EMOTIONS.filter(function(e){return e.type==="pos";});
+    var negEmos = EMOTIONS.filter(function(e){return e.type==="neg";});
+    var html = "";
+    for (var j = 1; j <= 7; j++) {
+        var dq = DAY_QUESTIONS[j-1];
+        html += '<div class="day-content" id="day-' + j + '">';
+        html += '<div class="exercise-box"><div class="exercise-header"><div class="exercise-icon">\uD83D\uDCC5</div><h4>Jour ' + j + '</h4></div>';
+        html += '<div class="exercise-content">';
+
+        // Date
+        html += '<div class="form-group"><label>\uD83D\uDCC6 Date</label>';
+        html += '<input type="date" data-save="j' + j + '_date"></div>';
+
+        // Contexte + suggestions
+        html += '<div class="form-group"><label>Aujourd\u2019hui, ai-je ressenti du d\u00e9sir ? Si oui, dans quel contexte ?</label>';
+        html += '<p class="guide-text">Pas de bonne ou mauvaise r\u00e9ponse. Observez simplement ce qui s\u2019est pass\u00e9 dans votre journ\u00e9e.</p>';
+        html += '<textarea data-save="j' + j + '_contexte" placeholder="D\u00e9crivez le moment, l\u2019ambiance, ce qui s\u2019est pass\u00e9..."></textarea>';
+        html += '<div class="suggestions-container"><button class="suggestions-toggle" onclick="toggleSugsJ(this)">\uD83D\uDCA1 Suggestions de contextes</button>';
+        html += '<div class="suggestions-list">';
+        CONTEXT_SUGS.forEach(function(s) { html += '<span class="sug-chip" onclick="addSugJ(this,\'j' + j + '_contexte\')">' + s + '</span>'; });
+        html += '</div></div></div>';
+
+        // Slider
+        html += '<div class="form-group"><label>Intensit\u00e9 du d\u00e9sir ressenti</label>';
+        html += '<div class="slider-container">';
+        html += '<div class="slider-labels"><span>0 - Absent</span><span>10 - Tr\u00e8s intense</span></div>';
+        html += '<input type="range" min="0" max="10" value="5" data-save="j' + j + '_intensite" oninput="updateSliderVisual(this)">';
+        html += '<div class="slider-value" id="sliderVal' + j + '"><span class="slider-emoji">\uD83C\uDF24\uFE0F</span>5/10 \u2014 Mod\u00e9r\u00e9</div>';
+        html += '</div></div>';
+
+        // EMOTIONS — grouped
+        html += '<div class="form-group"><label>\uD83C\uDFA8 Paysage \u00e9motionnel du jour</label>';
+        html += '<p class="guide-text">Cochez les \u00e9motions pr\u00e9sentes aujourd\u2019hui. Un curseur appara\u00eet pour noter leur intensit\u00e9 (1 = l\u00e9g\u00e8re, 5 = tr\u00e8s forte).</p>';
+        html += '<div class="emo-section">';
+
+        // Positives
+        html += '<div class="emo-group"><div class="emo-group-title pos">\u2728 \u00C9motions facilitantes</div><div class="emo-group-body">';
+        posEmos.forEach(function(emo) { html += buildEmoCard(j, emo); });
+        html += '</div></div>';
+
+        // Negatives
+        html += '<div class="emo-group"><div class="emo-group-title neg">\u26A1 \u00C9motions bloquantes</div><div class="emo-group-body">';
+        negEmos.forEach(function(emo) { html += buildEmoCard(j, emo); });
+        html += '</div></div>';
+
+        html += '</div></div>';
+
+        // Q1 with guide
+        html += '<div class="form-group"><label>' + dq.q1 + '</label>';
+        html += '<p class="guide-text">' + dq.g1 + '</p>';
+        html += '<textarea data-save="j' + j + '_' + dq.k1 + '" placeholder="Votre r\u00e9flexion..."></textarea></div>';
+
+        // Q2 with guide
+        html += '<div class="form-group"><label>' + dq.q2 + '</label>';
+        html += '<p class="guide-text">' + dq.g2 + '</p>';
+        html += '<textarea data-save="j' + j + '_' + dq.k2 + '" placeholder="Votre r\u00e9flexion..."></textarea></div>';
+
+        // Q3 NEW with guide
+        html += '<div class="form-group"><label>' + dq.q3 + '</label>';
+        html += '<p class="guide-text">' + dq.g3 + '</p>';
+        html += '<textarea data-save="j' + j + '_' + dq.k3 + '" placeholder="Votre r\u00e9flexion..."></textarea></div>';
+
+        html += '</div></div></div>';
+    }
+    document.getElementById("daysContainer").innerHTML = html;
+
+    // Bind emo cards
+    document.querySelectorAll(".emo-card").forEach(function(card) {
+        card.addEventListener("click", function(e) {
+            if (e.target.type === "range") return;
+            var cb = card.querySelector('input[type="checkbox"]');
+            cb.checked = !cb.checked;
+            card.classList.toggle("checked", cb.checked);
+            if (!cb.checked) {
+                var slider = card.querySelector('input[type="range"]');
+                if (slider) { slider.value = "0"; var vid = card.querySelector(".emo-intensity-val"); if(vid) vid.textContent = ""; }
+            } else {
+                var slider = card.querySelector('input[type="range"]');
+                if (slider && parseInt(slider.value) === 0) { slider.value = "3"; var vid = card.querySelector(".emo-intensity-val"); if(vid) vid.textContent = "3/5"; }
+            }
+            debounceSaveJ();
+        });
+    });
+}
+
+function buildEmoCard(j, emo) {
+    var h = '<div class="emo-card" id="emoCard_j' + j + '_' + emo.id + '">';
+    h += '<input type="checkbox" data-save="j' + j + '_' + emo.id + '">';
+    h += '<div class="emo-card-top"><span class="emo-card-check"></span><span class="emo-card-name">' + emo.icon + ' ' + emo.label + '</span></div>';
+    h += '<div class="emo-card-desc">' + emo.desc + '</div>';
+    h += '<div class="emo-intensity"><span class="emo-intensity-label">Intensit\u00e9 :</span>';
+    h += '<input type="range" min="0" max="5" value="0" data-save="j' + j + '_' + emo.id + '_int" oninput="updateEmoInt(this)">';
+    h += '<span class="emo-intensity-val"></span></div>';
+    h += '</div>';
+    return h;
+}
+
+function updateEmoInt(slider) {
+    var val = parseInt(slider.value);
+    var display = slider.nextElementSibling;
+    if (display) display.textContent = val > 0 ? val + "/5" : "";
+}
+
+function toggleSugsJ(btn) { btn.nextElementSibling.classList.toggle("show"); }
+function addSugJ(chip, key) {
+    var ta = document.querySelector('[data-save="' + key + '"]');
+    if (!ta) return;
+    if (ta.value.indexOf(chip.textContent) !== -1) return;
+    if (ta.value.trim()) ta.value += ", ";
+    ta.value += chip.textContent;
+    chip.classList.add("added");
+    debounceSaveJ();
+}
+var saveTimeoutJ;
+function debounceSaveJ() { clearTimeout(saveTimeoutJ); saveTimeoutJ = setTimeout(function(){ saveAllData(); }, 800); }
+
+function generateDayButtons() {
+    var html = "";
+    for (var j = 1; j <= 7; j++) {
+        html += '<button class="day-btn' + (j===1?" active":"") + '" id="dayBtn' + j + '" onclick="showDay(' + j + ')">';
+        html += '<span class="mini-emoji" id="miniEmoji' + j + '"></span>';
+        html += 'Jour ' + j;
+        html += '<span class="badge" id="dayBadge' + j + '">\u2713</span>';
+        html += '</button>';
+    }
+    html += '<button class="day-btn bilan-btn" onclick="showDay(8)">📊 Bilan</button>';
+    document.getElementById("dayButtons").innerHTML = html;
+}
+
+/* ============================== NAVIGATION ============================== */
+function showDay(day) {
+    document.querySelectorAll(".day-btn").forEach(function(b) { b.classList.remove("active"); });
+    document.querySelectorAll(".day-content").forEach(function(d) { d.classList.remove("active"); });
+    var el = document.getElementById("day-" + day);
+    if (el) el.classList.add("active");
+    if (day <= 7) {
+        var btn = document.getElementById("dayBtn" + day);
+        if (btn) btn.classList.add("active");
+    } else {
+        document.querySelector(".bilan-btn").classList.add("active");
+    }
+    // Update quote
+    updateQuote(day);
+}
+
+/* ============================== SLIDER VISUALS ============================== */
+function updateSliderVisual(slider) {
+    var val = parseInt(slider.value);
+    var lv = getSliderLevel(val);
+    var dayMatch = slider.getAttribute("data-save").match(/j(\d+)_intensite/);
+    if (!dayMatch) return;
+    var dayNum = dayMatch[1];
+    var display = document.getElementById("sliderVal" + dayNum);
+    if (display) {
+        display.innerHTML = '<span class="slider-emoji">' + lv.emoji + '</span>' + val + '/10 \u2014 ' + lv.label;
+        display.style.color = lv.color;
+    }
+    // Slider gradient
+    var pct = (val / 10) * 100;
+    slider.style.background = "linear-gradient(to right," + lv.color + " 0%," + lv.color + " " + pct + "%,#e0e0e0 " + pct + "%,#e0e0e0 100%)";
+    slider.style.setProperty("--thumb-color", lv.color);
+
+    // Style the thumb via dynamic style
+    var thumbStyle = "background:" + lv.color + ";";
+    slider.setAttribute("style", slider.getAttribute("style") || "");
+}
+
+function initAllSliders() {
+    document.querySelectorAll("input[type='range']").forEach(function(slider) {
+        updateSliderVisual(slider);
+    });
+}
+
+/* ============================== QUOTE ============================== */
+function updateQuote(day) {
+    var idx = (day - 1) % QUOTES.length;
+    document.getElementById("quoteBox").textContent = QUOTES[idx];
+}
+
+/* ============================== BADGES & MINI EMOJI ============================== */
+function updateBadgesAndEmoji() {
+    var store = getStore();
+    var wd = getWeekData(store, store.meta.currentWeek);
+    var filledCount = 0;
+    for (var j = 1; j <= 7; j++) {
+        var hasFill = isDayFilled(wd, j);
+        var badge = document.getElementById("dayBadge" + j);
+        if (badge) badge.classList.toggle("show", hasFill);
+        if (hasFill) filledCount++;
+
+        // Mini emoji based on intensity
+        var mini = document.getElementById("miniEmoji" + j);
+        if (mini) {
+            var val = parseInt(wd["j" + j + "_intensite"]);
+            if (val !== undefined && !isNaN(val) && hasFill) {
+                mini.textContent = getSliderLevel(val).emoji;
+            } else {
+                mini.textContent = "";
+            }
+        }
+    }
+    // Progress
+    var pct = Math.round((filledCount / 7) * 100);
+    document.getElementById("progressPct").textContent = filledCount + "/7 jours";
+    document.getElementById("progressFill").style.width = pct + "%";
+}
+
+function isDayFilled(wd, j) {
+    var ctx = wd["j" + j + "_contexte"];
+    var hasContext = ctx && ctx.trim().length > 0;
+    var hasEmo = false;
+    EMOTIONS.forEach(function(emo) {
+        if (wd["j" + j + "_" + emo.id]) hasEmo = true;
+    });
+    var intVal = parseInt(wd["j" + j + "_intensite"]);
+    var hasIntensity = !isNaN(intVal) && intVal !== 5;
+    return hasContext || hasEmo || hasIntensity;
+}
+
+/* ============================== SAVE / LOAD ============================== */
+var saveTimeout;
+
+function saveAllData() {
+    var store = getStore();
+    var wd = getWeekData(store, store.meta.currentWeek);
+    document.querySelectorAll("[data-save]").forEach(function(el) {
+        var key = el.getAttribute("data-save");
+        if (el.type === "checkbox") wd[key] = el.checked;
+        else wd[key] = el.value;
+    });
+    // Streak
+    updateStreak(store);
+    saveStore(store);
+    updateBadgesAndEmoji();
+    showSaveNotice();
+}
+
+function loadFormData() {
+    var store = getStore();
+    var wd = getWeekData(store, store.meta.currentWeek);
+    document.querySelectorAll("[data-save]").forEach(function(el) {
+        var key = el.getAttribute("data-save");
+        var val = wd[key];
+        if (val !== undefined) {
+            if (el.type === "checkbox") el.checked = val;
+            else el.value = val;
+        } else {
+            if (el.type === "checkbox") el.checked = false;
+            else if (el.type === "range") {
+                // Desire sliders default to 5, emotion intensity defaults to 0
+                el.value = key.match(/_int$/) ? "0" : "5";
+            }
+            else el.value = "";
+        }
+    });
+    initAllSliders();
+    // Restore emo card visual states
+    document.querySelectorAll(".emo-card").forEach(function(card) {
+        var cb = card.querySelector('input[type="checkbox"]');
+        card.classList.toggle("checked", cb && cb.checked);
+        var intSlider = card.querySelector('input[type="range"]');
+        if (intSlider) updateEmoInt(intSlider);
+    });
+}
+
+function showSaveNotice() {
+    var s = document.getElementById("saveStatus");
+    s.textContent = "\u2713 Sauvegard\u00e9 !";
+    s.classList.add("show");
+    setTimeout(function(){ s.classList.remove("show"); }, 2000);
+}
+
+/* ============================== STREAK ============================== */
+function updateStreak(store) {
+    var today = new Date().toISOString().split("T")[0];
+    if (store.meta.streakLastDay === today) return;
+    var yesterday = new Date(Date.now() - 86400000).toISOString().split("T")[0];
+    if (store.meta.streakLastDay === yesterday) {
+        store.meta.streak = (store.meta.streak || 0) + 1;
+    } else if (store.meta.streakLastDay !== today) {
+        store.meta.streak = 1;
+    }
+    store.meta.streakLastDay = today;
+}
+
+function displayStreak() {
+    var store = getStore();
+    var badge = document.getElementById("streakBadge");
+    if (store.meta.streak > 0) {
+        badge.textContent = "\uD83D\uDD25 " + store.meta.streak + " j.";
+        badge.style.display = "inline-block";
+    } else {
+        badge.style.display = "none";
+    }
+}
+
+/* ============================== WEEK NAV ============================== */
+function renderWeekNav() {
+    var store = getStore();
+    var maxW = 0;
+    Object.keys(store.weeks).forEach(function(k) {
+        var n = parseInt(k.replace("w",""));
+        if (n > maxW) maxW = n;
+    });
+    maxW = Math.max(maxW, store.meta.currentWeek);
+    var html = "";
+    for (var i = 1; i <= maxW; i++) {
+        html += '<button class="week-nav-btn' + (i === store.meta.currentWeek ? " active" : "") + '" onclick="switchWeek(' + i + ')">Sem. ' + i + '</button>';
+    }
+    html += '<button class="week-nav-btn" onclick="addWeek()" style="border-style:dashed;">+ Nouvelle semaine</button>';
+    document.getElementById("weekNav").innerHTML = html;
+}
+
+function switchWeek(n) {
+    saveAllData();
+    var store = getStore();
+    store.meta.currentWeek = n;
+    saveStore(store);
+    renderWeekNav();
+    loadFormData();
+    updateBadgesAndEmoji();
+    showDay(1);
+}
+
+function addWeek() {
+    saveAllData();
+    var store = getStore();
+    var maxW = 0;
+    Object.keys(store.weeks).forEach(function(k) {
+        var n = parseInt(k.replace("w",""));
+        if (n > maxW) maxW = n;
+    });
+    var newW = Math.max(maxW, store.meta.currentWeek) + 1;
+    store.meta.currentWeek = newW;
+    store.weeks[getWeekKey(newW)] = {};
+    saveStore(store);
+    renderWeekNav();
+    loadFormData();
+    updateBadgesAndEmoji();
+    showDay(1);
+    var s = document.getElementById("saveStatus");
+    s.textContent = "\u2728 Semaine " + newW + " cr\u00e9\u00e9e !";
+    s.classList.add("show");
+    setTimeout(function(){ s.classList.remove("show"); }, 2500);
+}
+
+/* ============================== BILAN CALCULATION ============================== */
+function calculerBilan() {
+    var store = getStore();
+    var wd = getWeekData(store, store.meta.currentWeek);
+    var intensites = [], joursRemplis = 0, somme = 0;
+
+    for (var j = 1; j <= 7; j++) {
+        var val = parseInt(wd["j" + j + "_intensite"]) || 0;
+        intensites.push(val);
+        if (isDayFilled(wd, j)) { joursRemplis++; somme += val; }
+    }
+
+    // Moyenne
+    var moyenne = joursRemplis > 0 ? (somme / joursRemplis).toFixed(1) : "--";
+    document.getElementById("bilanMoyenne").textContent = moyenne !== "--" ? moyenne + "/10" : "--";
+    var label = "";
+    if (moyenne !== "--") {
+        var m = parseFloat(moyenne);
+        if (m <= 2) label = "D\u00e9sir tr\u00e8s bas \u2014 p\u00e9riode difficile";
+        else if (m <= 4) label = "D\u00e9sir faible \u2014 quelques blocages";
+        else if (m <= 6) label = "D\u00e9sir mod\u00e9r\u00e9 \u2014 en \u00e9quilibre";
+        else if (m <= 8) label = "D\u00e9sir pr\u00e9sent \u2014 bonne connexion";
+        else label = "D\u00e9sir tr\u00e8s pr\u00e9sent \u2014 p\u00e9riode \u00e9panouie";
+    }
+    document.getElementById("bilanLabel").textContent = label;
+    document.getElementById("bilanJours").textContent = joursRemplis + "/7 jours remplis";
+
+    // Emotions count
+    var emotions = {};
+    EMOTIONS.forEach(function(emo) { emotions[emo.id] = 0; });
+    var totalPos = 0, totalNeg = 0;
+    for (var j = 1; j <= 7; j++) {
+        EMOTIONS.forEach(function(emo) {
+            if (wd["j" + j + "_" + emo.id]) {
+                emotions[emo.id]++;
+                if (emo.type === "pos") totalPos++;
+                else totalNeg++;
+            }
+        });
+    }
+    document.getElementById("emoPosCount").textContent = totalPos;
+    document.getElementById("emoNegCount").textContent = totalNeg;
+
+    // Insights
+    buildInsights(intensites, joursRemplis, emotions, totalPos, totalNeg);
+
+    // Charts
+    buildEvoChart(intensites);
+    buildEmoChart(emotions);
+    buildRadarChart(emotions);
+    buildMultiWeekChart(store);
+}
+
+function buildInsights(intensites, joursRemplis, emotions, totalPos, totalNeg) {
+    var html = "";
+    if (joursRemplis === 0) {
+        html = '<p style="color:#666;">Remplissez au moins un jour pour voir vos insights.</p>';
+    } else {
+        // Tendance
+        var filled = intensites.slice(0, joursRemplis);
+        var half = Math.ceil(filled.length / 2);
+        var debut = filled.slice(0, half), fin = filled.slice(half);
+        var mD = 0, mF = 0;
+        for (var i = 0; i < debut.length; i++) mD += debut[i]; mD /= debut.length;
+        for (var i = 0; i < fin.length; i++) mF += fin[i]; if (fin.length) mF /= fin.length;
+
+        if (mF > mD + 1) html += '<p>\uD83D\uDCC8 <strong>Tendance \u00e0 la hausse :</strong> Votre d\u00e9sir augmente au fil de la semaine. Qu\u2019est-ce qui a chang\u00e9 ?</p>';
+        else if (mF < mD - 1) html += '<p>\uD83D\uDCC9 <strong>Tendance \u00e0 la baisse :</strong> Votre d\u00e9sir diminue. Identifiez les facteurs qui vous freinent.</p>';
+        else html += '<p>\u27A1\uFE0F <strong>Tendance stable :</strong> Votre niveau de d\u00e9sir est relativement constant cette semaine.</p>';
+
+        // Dominante
+        if (totalPos > totalNeg) html += '<p>\u2728 <strong>Dominante positive :</strong> Vos \u00e9motions facilitantes sont plus pr\u00e9sentes que les blocages. Terrain favorable !</p>';
+        else if (totalNeg > totalPos) html += '<p>\u26A0\uFE0F <strong>Dominante bloquante :</strong> Fatigue, stress, distance ou tension sont tr\u00e8s pr\u00e9sents. Prenez soin de vous.</p>';
+        else if (totalPos === 0 && totalNeg === 0) html += '<p>\uD83D\uDCAD <strong>Pas d\u2019\u00e9motions coch\u00e9es :</strong> Identifiez vos \u00e9tats \u00e9motionnels pour mieux comprendre.</p>';
+        else html += '<p>\u2696\uFE0F <strong>\u00C9quilibre :</strong> \u00C9motions positives et bloquantes \u00e0 \u00e9galit\u00e9.</p>';
+
+        // Émotion dominante
+        var maxEmo = null, maxC = 0;
+        for (var k in emotions) { if (emotions[k] > maxC) { maxC = emotions[k]; maxEmo = k; } }
+        if (maxEmo && maxC > 0) {
+            var emoObj = EMOTIONS.find(function(e){ return e.id === maxEmo; });
+            html += '<p>\uD83C\uDFC6 <strong>\u00C9motion dominante :</strong> ' + emoObj.icon + ' ' + emoObj.label + ' (' + maxC + '/7 jours)</p>';
+        }
+
+        // Pic
+        var maxI = Math.max.apply(null, intensites);
+        var jourMax = intensites.indexOf(maxI) + 1;
+        if (maxI > 5) html += '<p>\uD83D\uDD25 <strong>Pic de d\u00e9sir :</strong> Jour ' + jourMax + ' avec ' + maxI + '/10. Que s\u2019est-il pass\u00e9 ?</p>';
+    }
+    document.getElementById("insightsContent").innerHTML = html;
+}
+
+/* ============================== CHARTS ============================== */
+function buildEvoChart(intensites) {
+    var ctx = document.getElementById("chartEvolution").getContext("2d");
+    if (chartEvo) chartEvo.destroy();
+    var labels = [];
+    for (var i = 1; i <= 7; i++) labels.push("Jour " + i);
+    var colors = intensites.map(function(v){ return getSliderLevel(v).color; });
+    chartEvo = new Chart(ctx, {
+        type:"line",
+        data:{labels:labels,datasets:[{
+            label:"Intensit\u00e9 du d\u00e9sir",data:intensites,
+            borderColor:"#D4AF37",backgroundColor:"rgba(212,175,55,0.1)",borderWidth:3,fill:true,tension:0.3,
+            pointBackgroundColor:colors,pointBorderColor:"#fff",pointBorderWidth:2,pointRadius:7,pointHoverRadius:9
+        }]},
+        options:{responsive:true,maintainAspectRatio:false,
+            plugins:{legend:{display:false}},
+            scales:{y:{beginAtZero:true,max:10,ticks:{stepSize:2,callback:function(v){return v+"/10";}}},x:{grid:{display:false}}}
+        }
+    });
+}
+
+function buildEmoChart(emotions) {
+    var ctx = document.getElementById("chartEmotions").getContext("2d");
+    if (chartEmo) chartEmo.destroy();
+    var labels = [], data = [], colors = [];
+    EMOTIONS.forEach(function(emo) {
+        labels.push(emo.icon + " " + emo.label);
+        data.push(emotions[emo.id]);
+        colors.push(emo.type === "pos" ? "#4CAF50" : "#E21D1B");
+    });
+    chartEmo = new Chart(ctx, {
+        type:"bar",
+        data:{labels:labels,datasets:[{label:"Nombre de jours",data:data,backgroundColor:colors,borderRadius:6,barThickness:22}]},
+        options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,
+            plugins:{legend:{display:false}},
+            scales:{x:{beginAtZero:true,max:7,ticks:{stepSize:1,callback:function(v){return v+" j";}},grid:{color:"rgba(0,0,0,0.05)"}},y:{grid:{display:false}}}
+        }
+    });
+}
+
+function buildRadarChart(emotions) {
+    var ctx = document.getElementById("chartRadar").getContext("2d");
+    if (chartRadar) chartRadar.destroy();
+    var labels = [], data = [];
+    EMOTIONS.forEach(function(emo) { labels.push(emo.icon + " " + emo.label); data.push(emotions[emo.id]); });
+    chartRadar = new Chart(ctx, {
+        type:"radar",
+        data:{labels:labels,datasets:[{
+            label:"Profil \u00e9motionnel",data:data,
+            backgroundColor:"rgba(212,175,55,0.2)",borderColor:"#D4AF37",borderWidth:2,
+            pointBackgroundColor:"#D4AF37",pointBorderColor:"#fff",pointRadius:5
+        }]},
+        options:{responsive:true,maintainAspectRatio:false,
+            scales:{r:{beginAtZero:true,max:7,ticks:{stepSize:1,display:false},grid:{color:"rgba(0,0,0,0.08)"},pointLabels:{font:{size:12}}}},
+            plugins:{legend:{display:false}}
+        }
+    });
+}
+
+function buildMultiWeekChart(store) {
+    var weekKeys = Object.keys(store.weeks).sort(function(a,b){ return parseInt(a.replace("w","")) - parseInt(b.replace("w","")); });
+    if (weekKeys.length < 2) { document.getElementById("chartMultiWeekBox").style.display = "none"; return; }
+    document.getElementById("chartMultiWeekBox").style.display = "block";
+    var ctx = document.getElementById("chartMultiWeek").getContext("2d");
+    if (chartMulti) chartMulti.destroy();
+    var labels = [], data = [];
+    weekKeys.forEach(function(k) {
+        var n = parseInt(k.replace("w",""));
+        labels.push("Sem. " + n);
+        var wd = store.weeks[k];
+        var sum = 0, count = 0;
+        for (var j = 1; j <= 7; j++) {
+            var v = parseInt(wd["j" + j + "_intensite"]);
+            if (!isNaN(v) && isDayFilledFromData(wd, j)) { sum += v; count++; }
+        }
+        data.push(count > 0 ? parseFloat((sum/count).toFixed(1)) : null);
+    });
+    chartMulti = new Chart(ctx, {
+        type:"line",
+        data:{labels:labels,datasets:[{
+            label:"Moyenne hebdomadaire",data:data,
+            borderColor:"#E91E63",backgroundColor:"rgba(233,30,99,0.1)",borderWidth:3,fill:true,tension:0.3,spanGaps:true,
+            pointBackgroundColor:"#E91E63",pointBorderColor:"#fff",pointBorderWidth:2,pointRadius:7
+        }]},
+        options:{responsive:true,maintainAspectRatio:false,
+            scales:{y:{beginAtZero:true,max:10,ticks:{stepSize:2}},x:{grid:{display:false}}},
+            plugins:{title:{display:false}}
+        }
+    });
+}
+
+function isDayFilledFromData(wd, j) {
+    var ctx = wd["j" + j + "_contexte"];
+    var hasCtx = ctx && ctx.trim().length > 0;
+    var hasEmo = false;
+    EMOTIONS.forEach(function(emo) { if (wd["j" + j + "_" + emo.id]) hasEmo = true; });
+    var intVal = parseInt(wd["j" + j + "_intensite"]);
+    return hasCtx || hasEmo || (!isNaN(intVal) && intVal !== 5);
+}
+
+/* ============================== DARK MODE ============================== */
+function toggleDarkMode() {
+    var store = getStore();
+    store.meta.darkMode = !store.meta.darkMode;
+    saveStore(store);
+    applyDarkMode(store.meta.darkMode);
+}
+function applyDarkMode(on) {
+    document.body.classList.toggle("dark-mode", on);
+    document.getElementById("darkModeBtn").textContent = on ? "\u2600\uFE0F" : "\uD83C\uDF19";
+}
+
+/* ============================== PDF EXPORT ============================== */
+function exportPDF() {
+    var jsPDF = window.jspdf.jsPDF;
+    var doc = new jsPDF();
+    var store = getStore();
+    var wn = store.meta.currentWeek;
+    var wd = getWeekData(store, wn);
+    var y = 20, margin = 20, pageW = 170;
+
+    doc.setFont("helvetica","bold"); doc.setFontSize(18);
+    doc.setTextColor(212,175,55);
+    doc.text("Journal de desir - Semaine " + wn, margin, y); y += 12;
+
+    for (var j = 1; j <= 7; j++) {
+        if (!isDayFilledFromData(wd, j)) continue;
+        if (y > 250) { doc.addPage(); y = 20; }
+
+        doc.setFont("helvetica","bold"); doc.setFontSize(13);
+        doc.setTextColor(226,29,27);
+        var dateStr = wd["j" + j + "_date"] ? " (" + wd["j" + j + "_date"] + ")" : "";
+        doc.text("Jour " + j + dateStr, margin, y); y += 7;
+
+        doc.setTextColor(0,0,0); doc.setFontSize(10); doc.setFont("helvetica","normal");
+
+        // Intensité
+        var intVal = parseInt(wd["j" + j + "_intensite"]) || 0;
+        var lv = getSliderLevel(intVal);
+        doc.text("Intensite : " + intVal + "/10 - " + lv.label, margin, y); y += 5;
+
+        // Emotions
+        var emos = [];
+        EMOTIONS.forEach(function(emo) { if (wd["j" + j + "_" + emo.id]) emos.push(emo.label); });
+        if (emos.length) { doc.text("Emotions : " + emos.join(", "), margin, y); y += 5; }
+
+        // Contexte
+        var ctx = wd["j" + j + "_contexte"];
+        if (ctx && ctx.trim()) {
+            doc.setFont("helvetica","bold"); doc.text("Contexte :", margin, y); y += 4;
+            doc.setFont("helvetica","normal");
+            var lines = doc.splitTextToSize(ctx, pageW);
+            doc.text(lines, margin, y); y += lines.length * 4 + 2;
+        }
+
+        // Q1, Q2 and Q3
+        var dq = DAY_QUESTIONS[j-1];
+        [["j"+j+"_"+dq.k1, dq.q1], ["j"+j+"_"+dq.k2, dq.q2], ["j"+j+"_"+dq.k3, dq.q3]].forEach(function(pair) {
+            var txt = wd[pair[0]];
+            if (txt && txt.trim()) {
+                if (y > 265) { doc.addPage(); y = 20; }
+                doc.setFont("helvetica","italic");
+                var qLines = doc.splitTextToSize(pair[1], pageW);
+                doc.text(qLines, margin, y); y += qLines.length * 4;
+                doc.setFont("helvetica","normal");
+                var aLines = doc.splitTextToSize(txt, pageW);
+                doc.text(aLines, margin, y); y += aLines.length * 4 + 2;
+            }
+        });
+        y += 5;
+    }
+
+    // Bilan texts
+    var bilanFields = [
+        ["bilan_patterns","Patterns observes"],
+        ["bilan_apprentissage","Apprentissages"],
+        ["bilan_partager","A partager avec le partenaire"],
+        ["bilan_intention","Intention semaine prochaine"]
+    ];
+    bilanFields.forEach(function(bf) {
+        var txt = wd[bf[0]];
+        if (txt && txt.trim()) {
+            if (y > 260) { doc.addPage(); y = 20; }
+            doc.setFont("helvetica","bold"); doc.setFontSize(11);
+            doc.setTextColor(212,175,55);
+            doc.text(bf[1], margin, y); y += 6;
+            doc.setTextColor(0,0,0); doc.setFontSize(10); doc.setFont("helvetica","normal");
+            var lines = doc.splitTextToSize(txt, pageW);
+            doc.text(lines, margin, y); y += lines.length * 4 + 4;
+        }
+    });
+
+    // Footer on all pages
+    var pc = doc.internal.getNumberOfPages();
+    for (var pg = 1; pg <= pc; pg++) {
+        doc.setPage(pg); doc.setFontSize(8); doc.setTextColor(150,150,150);
+        doc.text("Lidy Williams Coaching - www.lidywilliams-coaching.com", margin, 290);
+    }
+
+    doc.save("journal-desir-semaine-" + wn + ".pdf");
+}
+
+/* ============================== RESET ============================== */
+function showResetModal() { document.getElementById("resetModal").classList.add("show"); }
+function closeResetModal() { document.getElementById("resetModal").classList.remove("show"); }
+function confirmReset() {
+    var store = getStore();
+    store.weeks[getWeekKey(store.meta.currentWeek)] = {};
+    saveStore(store);
+    closeResetModal();
+    loadFormData();
+    updateBadgesAndEmoji();
+    var s = document.getElementById("saveStatus");
+    s.textContent = "Donn\u00e9es r\u00e9initialis\u00e9es !";
+    s.classList.add("show");
+    setTimeout(function(){ s.classList.remove("show"); s.textContent = "\u2713 Sauvegard\u00e9 !"; }, 2500);
+}
+
+/* ============================== AUTO-SAVE ============================== */
+document.addEventListener("input", function(e) {
+    if (e.target.hasAttribute("data-save")) {
+        clearTimeout(saveTimeout);
+        saveTimeout = setTimeout(function(){ saveAllData(); }, 1000);
+    }
+});
+document.addEventListener("change", function(e) {
+    if (e.target.hasAttribute("data-save")) { saveAllData(); }
+});
+
+/* ============================== INIT ============================== */
+document.addEventListener("DOMContentLoaded", function() {
+    migrateV1();
+    var store = getStore();
+    if (!store.weeks[getWeekKey(store.meta.currentWeek)]) {
+        store.weeks[getWeekKey(store.meta.currentWeek)] = {};
+        saveStore(store);
+    }
+    applyDarkMode(store.meta.darkMode);
+
+    generateDays();
+    generateDayButtons();
+    renderWeekNav();
+    loadFormData();
+    updateBadgesAndEmoji();
+    displayStreak();
+    updateQuote(1);
+    showDay(1);
+});
+</script>
+</body>
+</html>
